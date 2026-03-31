@@ -4,7 +4,7 @@
  * @author      正点原子团队(ALIENTEK)
  * @version     V1.0
  * @date        2025-01-01
- * @brief       LED实验
+ * @brief       KEY实验
  * @license     Copyright (c) 2020-2032, 广州市星翼电子科技有限公司
  ******************************************************************************
  * @attention
@@ -22,6 +22,7 @@
 #include "nvs_flash.h"
 #include <stdio.h>
 #include "led.h"
+#include "key.h"
 
 
 /**
@@ -32,8 +33,10 @@
 void app_main(void)
 {
     esp_err_t ret;
+    uint8_t key = 0;
     
     ret = nvs_flash_init();     /* 初始化NVS */
+
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND)
     {
         ESP_ERROR_CHECK(nvs_flash_erase());
@@ -41,10 +44,20 @@ void app_main(void)
     }
 
     led_init();                 /* 初始化LED */
+    key_init();                 /* 初始化KEY */
 
     while(1)
     {
-        LED0_TOGGLE();
-        vTaskDelay(pdMS_TO_TICKS(500));    /* 延时500ms */
+        key = key_scan(0);
+
+        if (key)
+        {
+            if (key == BOOT_PRES)
+            {
+                LED0_TOGGLE();
+            }
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
